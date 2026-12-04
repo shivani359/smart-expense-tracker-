@@ -1,0 +1,92 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
+
+model User {
+  id         String          @id @default(cuid())
+  email      String          @unique
+  password   String
+  name       String?
+  currency   String          @default("INR")
+  createdAt  DateTime        @default(now())
+  txns       Transaction[]
+  budgets    Budget[]
+  categories Category[]
+  rules      RecurringRule[]
+  notes      Notification[]
+}
+
+model Category {
+  id      String        @id @default(cuid())
+  name    String
+  type    CategoryType  @default(EXPENSE)
+  icon    String?
+  userId  String
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  txns    Transaction[]
+  budgets Budget[]
+  @@unique([userId, name])
+}
+
+model Transaction {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        CategoryType @default(EXPENSE)
+  amount      Decimal      @db.Decimal(14, 2)
+  currency    String
+  amountBase  Decimal      @db.Decimal(14, 2)
+  description String?
+  categoryId  String?
+  category    Category?    @relation(fields: [categoryId], references: [id])
+  date        DateTime
+  source      String       @default("manual")
+  recurringId String?
+  createdAt   DateTime     @default(now())
+  @@index([userId, date])
+}
+
+model Budget {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+  period     String
+  amount     Decimal   @db.Decimal(14, 2)
+  currency   String
+  startOn    DateTime
+  createdAt  DateTime  @default(now())
+}
+
+model RecurringRule {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Decimal      @db.Decimal(14, 2)
+  currency    String
+  type        CategoryType @default(EXPENSE)
+  categoryId  String?
+  description String?
+  dayOfMonth  Int          @default(1)
+  nextRun     DateTime
+  active      Boolean      @default(true)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

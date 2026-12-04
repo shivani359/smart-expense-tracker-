@@ -1,0 +1,7 @@
+date,description,amount,type,currency
+2026-12-01,Salary,60000,income,INR
+2026-12-02,Zomato dinner,450,expense,INR
+2026-12-03,Uber ride,220,expense,INR
+2026-12-03,Amazon order,1999,expense,INR
+2026-12-04,Netflix,649,expense,INR
+2026-12-04,Rent,15000,expense,INR
